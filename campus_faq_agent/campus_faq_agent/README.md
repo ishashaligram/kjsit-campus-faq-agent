@@ -77,6 +77,8 @@ Do not put API keys in source files or commit them. `CLAUDE_MODEL` can optionall
 ## 9. Two-minute screen-recording outline
 Show the student side asking a supported question and checking its citation; submit it to review, switch to the simulated College reviewer view, and approve or reject it. Then ask an unsupported question to show refusal, and finish on the evaluation view with the 23/24 selection-check result and its one false refusal. State clearly that the two views demonstrate roles but do not enforce real account permissions.
 
+**Demo video:** [Watch the two-minute FAQ agent walkthrough](https://1drv.ms/v/c/23115115f416c398/IQAWFcvUBzG7RZuj9p2nr5DZAU3gmWpV1tM9GumGwZJyJRw)
+
 ## 10. Browser demo
 `app/index.html` is a self-contained browser demo with Student, College reviewer, Evidence and Sources views. A student asks a question and can submit grounded evidence to a local reviewer queue; the reviewer view can approve or reject it. This demonstrates role-separated workflow, but it does not implement sign-in, access control, a server, or college publishing. Do not present the role switch as real security. From the project folder, open it on Windows with `Start-Process .\app\index.html`. Rebuild its embedded data and results from the corpus with `python app/build.py`.
 
