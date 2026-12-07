@@ -20,7 +20,7 @@ CORPUS = Path(__file__).resolve().parent.parent / "corpus"
 CHUNK_WORDS, OVERLAP = 120, 30
 TOP_K = 3
 MIN_COVERAGE = 0.6   # share of the question's content terms that must appear in the best passage
-MIN_SCORE = 4.0      # BM25 floor
+MIN_SCORE = 3.5      # BM25 floor; paired with the coverage requirement below
 
 STOP = set("""a an the is are was were be been of in on at to for from by with and or as it its this that
 these those what when where who whom which how many much do does did can could should would will
@@ -98,10 +98,13 @@ class Index:
                 f = self.tf[i].get(t, 0)
                 if f:
                     s += self.idf[t] * f * (self.k1 + 1) / (f + self.k1 * (1 - self.b + self.b * dl / self.avgdl))
-            scored.append((s, i))
-        scored.sort(reverse=True)
+            # Keep raw BM25 for refusal; use a modest source prior to order
+            # passages when the query clearly names a source-specific topic.
+            ranked = s * _source_boost(query, c["source"])
+            scored.append((ranked, s, i))
+        scored.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
         hits = []
-        for s, i in scored[:k]:
+        for _, s, i in scored[:k]:
             present = {t for t in set(q) if t in self.tf[i]}
             cov = len(present) / max(len(set(q)), 1)
             hits.append({"score": s, "coverage": cov, **self.chunks[i]})
@@ -116,6 +119,29 @@ def answerable(q_tokens, hits):
     return best["score"] >= MIN_SCORE and best["coverage"] >= MIN_COVERAGE
 
 
+def _source_boost(question, source):
+    """Prefer the source type that normally owns the requested fact."""
+    q = question.lower()
+    name = source.lower()
+    if any(term in q for term in ("attendance", "noc", "no objection certificate")):
+        return 3.0 if name.startswith("student_notes") else 1.0
+    if any(term in q for term in ("test-1", "test 1", "test-2", "test 2", "semester start", "semester commence",
+                                  "odd semester", "even semester", "diwali", "ganapati", "last instructional",
+                                  "theory examination", "renaissance")):
+        return 3.0 if "academic_calendar" in name else 1.0
+    if any(term in q for term in ("fee", "fees", "category cap", "m.tech")):
+        return 3.0 if name.startswith("fees_") else 1.0
+    if any(term in q for term in ("semester viii", "internship", "course code", "credits")):
+        if name.startswith("student_notes"):
+            return 0.35
+        if "syllabus_scheme3_ty_ly" in name:
+            return 2.5
+    if any(term in q for term in ("exhibition", "hackathon", "challenge", "teams registered", "expert talk",
+                                  "bootcamp", "mou", "grant", "datahack")):
+        return 1.5 if "newsletter" in name else 1.0
+    return 1.0
+
+
 def cite(h):
     return f"[{h['source']} p.{h['page']}]"
 
@@ -128,10 +154,11 @@ def answer(index, question, use_llm=False):
     if use_llm:
         return {"answered": True, "text": _llm(question, hits), "hits": hits}
     top = hits[0]
-    note = ""
-    if top["source"].startswith("student_notes"):
-        note = "\n(Note: this comes from student-provided notes, NOT an official document. Please verify.)"
-    return {"answered": True, "text": f"{top['text']}\n{cite(top)}{note}", "hits": hits}
+    evidence = []
+    for rank, hit in enumerate(hits, 1):
+        source_note = " (UNOFFICIAL STUDENT NOTES — verify with the department)" if hit["source"].startswith("student_notes") else ""
+        evidence.append(f"Evidence {rank}:\n{hit['text']}\n{cite(hit)}{source_note}")
+    return {"answered": True, "text": "\n\n".join(evidence), "hits": hits}
 
 
 def _llm(question, hits):
