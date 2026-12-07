@@ -1,0 +1,12 @@
+[
+ {"q":"Who delivered the expert talk on GPS in modern aviation?","expect":["JADHAV"],"type":"in"},
+ {"q":"When was the Research and Innovation Exhibition held?","expect":["March 05, 2026"],"type":"in"},
+ {"q":"Who is the Training and Placement Officer?","expect":["Phadke"],"type":"in"},
+ {"q":"What is the first year fee for SC/ST category in 2026-27?","expect":["5,201"],"type":"in"},
+ {"q":"When is Test-1?","expect":["31st August"],"type":"in"},
+ {"q":"Which team got second position in Code Odyssey 4.0 hackathon?","expect":["Ritika Jain"],"type":"in"},
+ {"q":"How many teams registered for the Low-Code IoT Challenge?","expect":["50 Teams"],"type":"in"},
+ {"q":"Which date is the Renaissance technical festival?","expect":["8th to 10th"],"type":"in"},
+ {"q":"How do I get a visa to study in Germany?","expect":[],"type":"out"},
+ {"q":"Who won the IPL this year?","expect":[],"type":"out"}
+]
