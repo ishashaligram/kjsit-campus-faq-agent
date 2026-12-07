@@ -1,6 +1,6 @@
 # Department FAQ Agent
 
-**One-line summary:** a document-grounded assistant for questions about KJSIT's Information Technology department. It retrieves passages from a defined corpus, cites the source file and page, and refuses when the evidence does not meet a simple threshold.
+**One-line summary:** a document-grounded assistant for questions about department. It retrieves passages from a defined corpus, cites the source file and page, and refuses when the evidence does not meet a simple threshold.
 
 ## 1. The problem
 Students repeatedly need information about dates, fees, department contacts and the syllabus. The answers are spread across newsletters, an academic calendar, a syllabus and brochures. This project explores whether a small retrieval system can make those sources easier to search while showing evidence and refusing some unsupported questions. It is a department FAQ prototype, not a verified campus-wide information service.
