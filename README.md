@@ -1,5 +1,7 @@
 # Department FAQ Agent
 
+🚀 **[Open the live application](https://kjsit-campus-faq-agent.vercel.app)**
+
 **One-line summary:** a document-grounded assistant for questions about department. It retrieves passages from a defined corpus, cites the source file and page, and refuses when the evidence does not meet a simple threshold.
 
 ## 1. The problem
